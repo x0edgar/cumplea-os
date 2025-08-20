@@ -1,0 +1,218 @@
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  color: #123;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans';
+}
+
+.page.sky {
+  position: relative;
+  min-height: 100%;
+  background: linear-gradient(180deg, #a8d8ff 0%, #cfeeff 55%, #e9f7ff 100%);
+  overflow: hidden;
+}
+
+.center {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;  /* Centra el sobre en ambos ejes */
+  z-index: 1;
+  padding: 24px;
+}
+
+/* ===== Lluvia ===== */
+.rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.drop {
+  position: absolute;
+  top: -10vh;
+  color: rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 12px 4px rgba(0, 0, 0, 0.12));
+  transform: translateY(-10vh) scale(var(--scale, 1));
+  animation: fall var(--dur, 10s) linear var(--delay, 0s) infinite;
+}
+.drop-svg { width: 18px; height: 18px; }
+@keyframes fall { to { transform: translateY(110vh) scale(var(--scale, 1)); } }
+
+/* ===== Sobre ===== */
+.envelope {
+  position: relative;
+  width: clamp(260px, 42vw, 380px);
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  perspective: 1200px;
+  transition: transform .2s ease;
+}
+.envelope:focus {
+  outline: 3px dashed rgba(0, 0, 0, 0.2);
+  outline-offset: 4px;
+}
+
+.envelope__body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+
+  /* Franjas airmail alrededor de TODO el sobre (finas) */
+  border: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+    45deg,
+    #e74c3c 0 8px,
+    #ffffff 8px 16px,
+    #3498db 16px 24px,
+    #ffffff 24px 32px
+  ) 8;
+}
+
+/* Cara blanca interna */
+.envelope__face {
+  position: absolute;
+  inset: 10px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+/* Solapa triangular superior con animación */
+.envelope__flap {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 60%;
+  background: #ffffff;
+  clip-path: polygon(0 0, 100% 0, 50% 78%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.8s cubic-bezier(.2, .8, .2, 1);
+  box-shadow:
+    0 2px 0 rgba(0,0,0,0.08) inset,
+    0 10px 12px rgba(0,0,0,0.08);
+  backface-visibility: hidden;
+}
+
+/* HOVER: abrir parcialmente la solapa */
+.envelope:hover .envelope__flap {
+  transform: rotateX(-145deg);
+}
+
+/* Estado abierto total (si quisieras usarlo) */
+.envelope.is-open .envelope__flap {
+  transform: rotateX(-180deg);
+}
+
+/* ===== Franjas diagonales desde esquinas superiores ===== */
+.envelope__ribbon {
+  position: absolute;
+  top: 8px;
+  width: 70%;
+  height: 12px;   /* grosor de la franja */
+  background: repeating-linear-gradient(
+    90deg,
+    #e74c3c 0 12px,
+    #ffffff 12px 24px,
+    #3498db 24px 36px,
+    #ffffff 36px 48px
+  );
+  opacity: 0.95;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.10);
+  transform-origin: top left;
+}
+
+.envelope__ribbon--left {
+  left: 8px;
+  transform: rotate(35deg);
+}
+
+.envelope__ribbon--right {
+  right: 8px;
+  left: auto;
+  transform-origin: top right;
+  transform: rotate(-35deg);
+}
+
+/* ===== Solo la manzana (sin círculo) ===== */
+.envelope__sticker {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  transform-origin: center;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+  z-index: 2;
+}
+.envelope:hover .envelope__sticker {
+  transform: translate(-50%, -50%) rotate(-10deg) scale(1.02);
+}
+.apple { width: 58px; height: 58px; display: block; }
+
+/* ===== Modal con backdrop ===== */
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 15, 35, 0.55); /* oscurece el resto */
+  /* leve blur opcional: */
+  backdrop-filter: blur(2px);
+}
+
+.modal-card {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(640px, 92vw);
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 22px 22px 18px;
+  text-align: center;
+  box-shadow: 0 22px 55px rgba(0,0,0,.28);
+  animation: modalIn .35s ease;
+}
+
+@keyframes modalIn {
+  from { transform: translate(-50%, -48%) scale(.98); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scale(1);   opacity: 1; }
+}
+
+.message-title {
+  margin: 0 0 6px;
+  font-weight: 800;
+  font-size: clamp(1.2rem, 2.8vw, 1.6rem);
+}
+.message-text {
+  margin: 0 0 6px;
+  font-size: clamp(0.95rem, 2.3vw, 1.05rem);
+  line-height: 1.35;
+}
+.message-sign {
+  margin: 6px 0 10px;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.close-btn {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  transition: transform .08s ease, filter .2s ease;
+}
+.close-btn:hover { filter: brightness(1.05); }
+.close-btn:active { transform: scale(0.98); }
